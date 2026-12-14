@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Quadro de colaboradores</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f3f5f6;--card:#fff;--ink:#17242d;--mute:#5d6d78;--line:#d8dfe3;--ac:#0d5c75;--on:#fff;--err:#a3342b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10181d;--card:#18232a;--ink:#e6edf0;--mute:#94a6b0;--line:#2c3b44;--ac:#63bcd6;--on:#08232d;--err:#f08b80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Source Sans 3',system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:20px 16px}
+header,.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+h1{font-size:24px;margin:0 auto 0 0}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}button:disabled,select:disabled{opacity:.5;cursor:default}.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+nav{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:600;color:var(--mute)}
+nav [aria-pressed=true]{border-bottom-color:var(--ac);color:var(--ink)}
+#tot{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
+#tot button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;text-align:left;min-width:120px;color:var(--mute)}
+#tot b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+#tot [aria-pressed=true]{border-bottom-color:var(--ac)}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}td button{padding:2px 8px}td select{padding:4px 6px;max-width:150px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(440px,94vw)}
+dialog label,#lg label{display:block;margin-bottom:9px}dialog label>*,#lg label>*{display:block;width:100%}
+.err,.miss{color:var(--err)}.hoje{font-weight:700;color:var(--ac)}.mute{color:var(--mute)}
+#hl{margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--mute)}
+#lg{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px}
+#lg h1{margin:0 0 16px}#lg button{width:100%}
+</style>
+</head>
+<body>
+<main>
+<form id="lg" hidden>
+<h1>Quadro de colaboradores</h1>
+<label>E-mail<input id="em" type="email" autocomplete="username" required></label>
+<label>Senha<input id="pw" type="password" autocomplete="current-password" required></label>
+<p class="err" id="le" role="alert"></p>
+<button class="pri">Entrar</button>
+</form>
+<div id="app" hidden>
+<header><h1>Quadro de colaboradores</h1><span class="mute" id="eu"></span><button id="sair">Sair</button><button class="pri" id="novo">Adicionar colaborador</button></header>
+<nav><button data-t="g" aria-pressed="true">Quadro geral</button><button data-t="a" aria-pressed="false">Ativos</button><button data-t="n" aria-pressed="false">Aniversário de empresa</button><button data-t="p" aria-pressed="false">Pendências</button></nav>
+<p id="msg" role="status">Carregando…</p>
+<section id="sg">
+<div id="tot"></div>
+<div class="bar"><input id="q" type="search" placeholder="Buscar por nome" aria-label="Buscar por nome"><select id="fs" aria-label="Setor"></select><select id="fl" aria-label="Líder"></select></div>
+<div class="wrap"><table><thead><tr><th>Admissão</th><th>Nome</th><th>Cargo</th><th>Setor</th><th>Líder</th><th>Status</th><th>Desligamento</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+<section id="sa" hidden>
+<p class="bar mute">Pessoas que ainda fazem parte da empresa. Mude cargo, setor ou líder direto na linha; salva na hora e fica no histórico.</p>
+<div class="wrap"><table><thead><tr><th>Nome</th><th>Status</th><th>Cargo</th><th>Setor</th><th>Líder</th></tr></thead><tbody id="ta"></tbody></table></div>
+</section>
+<section id="sn" hidden>
+<div class="bar"><label>Mês <select id="mes"></select></label><span id="nc" class="mute"></span></div>
+<div class="wrap"><table><thead><tr><th>Dia</th><th>Nome</th><th>Cargo</th><th>Setor</th><th>Admissão</th><th>Tempo de empresa</th></tr></thead><tbody id="tn"></tbody></table></div>
+</section>
+<section id="sp" hidden>
+<p class="bar mute" id="pc"></p>
+<div class="wrap"><table><thead><tr><th>Nome</th><th>Status</th><th>Problemas</th><th></th></tr></thead><tbody id="tp"></tbody></table></div>
+</section>
+</div>
+</main>
+<dialog id="d"><form method="dialog" id="f">
+<label>Nome<input name="nome" required></label>
+<label>Data de admissão<input name="admissao" type="date"></label>
+<label>Cargo<select name="cargo"></select></label>
+<label>Setor<select name="setor"></select></label>
+<label>Líder<select name="lider"></select></label>
+<label>Status<select name="status"></select></label>
+<label>Data de desligamento<input name="desligamento" type="date"></label>
+<p class="err" id="fe"></p>
+<p class="mute" id="ht" hidden>Últimas alterações</p><ol id="hl" hidden></ol>
+<div class="bar"><button class="pri" value="ok">Salvar</button><button type="button" id="c">Cancelar</button><button type="button" class="err" id="del">Excluir</button></div>
+</form></dialog>
+<script>
+// 1) Cole aqui a URL e a chave pública (anon) do projeto: Supabase > Project Settings > API
+const SUPABASE_URL='https://kifrlrzldfelcytqhjzn.supabase.co',SUPABASE_KEY='sb_publishable_Al0zKabcIhTCDZA_d3lWyQ_b-_DKr2D';
+
+const CAR=['Consultor','Líder','ASG','Monitoria','Analista','Gerente'],
+FIXO={'Líder':'Liderança','ASG':'Serviços','Monitoria':'Monitoria','Analista':'Análises','Gerente':'Gerência'},
+REG=['Pará','Manaus','Rondônia','São Luís','Fortaleza','Confirmação','Triagem'],SET=[...REG,...Object.values(FIXO)],
+LID=['Arlene','Adriane','Bianca','Geovana','Maria Clara','Thaina'],
+STA=['Ativo','Treinamento','Troca de Setor','Desistência','Desligado'],SAI=['Desligado','Desistência'],
+MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],
+CAMPOS=['nome','admissao','cargo','setor','lider','status','desligamento'],MISS='Dados importantes faltando';
+const $=s=>document.querySelector(s),f=$('#f').elements,msg=t=>$('#msg').textContent=t;
+let sb,me,ids={cargo:{},setor:{},lider:{}},dados=[],filtro='',atual=null,aba='g';
+const opts=(el,l,v)=>{el.replaceChildren();if(v!==undefined)el.add(new Option(v,''));l.forEach(x=>el.add(new Option(x)))};
+const setDe=c=>c==='Consultor'?REG:FIXO[c]?[FIXO[c]]:SET;
+opts($('#fs'),SET,'Todos os setores');opts($('#fl'),LID,'Todos os líderes');opts(f.cargo,CAR,'Escolha');opts(f.setor,SET,'Escolha');opts(f.lider,LID,'Sem líder');opts(f.status,STA);
+opts($('#mes'),MES);$('#mes').value=MES[new Date().getMonth()];
+const br=d=>d?d.split('-').reverse().join('/'):'';
+const norm=s=>s.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const vivo=p=>!SAI.includes(p.status),ord=l=>l.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+const cell=(tr,v,miss)=>{const c=tr.insertCell();if(v)c.textContent=v;else if(miss){c.textContent=MISS;c.className='miss'}else c.textContent='—'};
+const probs=p=>{const o=[],at=['Ativo','Treinamento'].includes(p.status);
+ if(!p.admissao)o.push('Falta data de admissão');
+ if(!vivo(p)&&!p.desligamento)o.push('Falta data de desligamento');
+ if(!vivo(p)&&(p.cargo||p.setor||p.lider))o.push('Saiu da empresa, mas tem cargo/setor/líder');
+ if(at&&(!p.cargo||!p.setor))o.push('Falta cargo ou setor');
+ if(at&&p.cargo==='Consultor'&&!p.lider)o.push('Consultor sem líder');return o};
+async function carregar(){
+ const {data,error}=await sb.from('colaboradores').select('id,nome,admissao,status,desligamento,criado_em,cargos(nome),setores(nome),lideres(nome)').limit(5000);
+ if(error)return msg('Não foi possível carregar. Atualize a página.');
+ dados=data.map(r=>({id:r.id,nome:r.nome,admissao:r.admissao||'',status:r.status,desligamento:r.desligamento||'',cargo:r.cargos?.nome||'',setor:r.setores?.nome||'',lider:r.lideres?.nome||''}));draw();
+}
+async function gravar(id,antigo,novo){
+ const reg={nome:novo.nome,admissao:novo.admissao||null,cargo_id:ids.cargo[novo.cargo]||null,setor_id:ids.setor[novo.setor]||null,lider_id:ids.lider[novo.lider]||null,status:novo.status,desligamento:novo.desligamento||null,atualizado_em:new Date().toISOString(),atualizado_por:me.id};
+ let cid=id;
+ if(id){const {error}=await sb.from('colaboradores').update(reg).eq('id',id);if(error)throw error}
+ else{const {data,error}=await sb.from('colaboradores').insert(reg).select('id').single();if(error)throw error;cid=data.id}
+ const mud=antigo?CAMPOS.filter(k=>(antigo[k]||'')!==(novo[k]||'')).map(k=>[k,antigo[k]||'',novo[k]||'']):[['cadastro','','Cadastrado']];
+ if(mud.length)await sb.from('historico').insert(mud.map(([campo,de,para])=>({colaborador_id:cid,nome:novo.nome,campo,de,para,por:me.id})));
+ await carregar();
+}
+function draw(){
+ if(document.activeElement?.closest('#ta')&&document.activeElement.tagName==='SELECT')return;
+ const base=dados.filter(p=>norm(p.nome).includes(norm($('#q').value))&&(!$('#fs').value||p.setor===$('#fs').value)&&(!$('#fl').value||p.lider===$('#fl').value));
+ $('#tot').replaceChildren(...['',...STA].map(s=>{const b=document.createElement('button'),n=document.createElement('b');n.textContent=base.filter(p=>!s||p.status===s).length;b.append(n,s||'Todos');b.setAttribute('aria-pressed',s===filtro);b.onclick=()=>{filtro=s;draw()};return b}));
+ const l=ord(base.filter(p=>!filtro||p.status===filtro)),edit=(tr,p)=>{const b=document.createElement('button');b.textContent='Editar';b.onclick=()=>abrir(p);tr.insertCell().append(b)};
+ $('#tb').replaceChildren(...l.map(p=>{const tr=document.createElement('tr');cell(tr,br(p.admissao),1);cell(tr,p.nome);cell(tr,p.cargo,vivo(p));cell(tr,p.setor,vivo(p));cell(tr,p.lider);cell(tr,p.status);cell(tr,br(p.desligamento),!vivo(p));edit(tr,p);return tr}));
+ $('#ta').replaceChildren(...ord(dados.filter(vivo)).map(rowA));
+ const pd=ord(dados.filter(p=>probs(p).length));$('#pc').textContent=`${pd.length} colaborador(es) com pendências.`;
+ $('#tp').replaceChildren(...pd.map(p=>{const tr=document.createElement('tr');cell(tr,p.nome);cell(tr,p.status);cell(tr,probs(p).join('; '));edit(tr,p);return tr}));
+ const mes=MES.indexOf($('#mes').value)+1,ano=new Date().getFullYear(),hj=new Date();
+ const an=dados.filter(p=>vivo(p)&&p.admissao&&+p.admissao.slice(5,7)===mes&&ano-+p.admissao.slice(0,4)>=1).sort((a,b)=>a.admissao.slice(8)-b.admissao.slice(8)||a.nome.localeCompare(b.nome,'pt-BR'));
+ $('#nc').textContent=an.length?`${an.length} pessoa(s) fazendo aniversário de empresa`:'Ninguém faz aniversário de empresa neste mês.';
+ $('#tn').replaceChildren(...an.map(p=>{const tr=document.createElement('tr'),dia=+p.admissao.slice(8),y=ano-+p.admissao.slice(0,4);cell(tr,String(dia).padStart(2,'0'));if(dia===hj.getDate()&&mes===hj.getMonth()+1)tr.cells[0].className='hoje';[p.nome,p.cargo,p.setor,br(p.admissao),y+(y===1?' ano':' anos')].forEach(v=>cell(tr,v));return tr}));
+ msg(aba!=='g'?'':l.length?'':dados.length?'Nenhum colaborador com esses filtros.':'Quadro vazio. Adicione um colaborador para começar.');
+}
+function rowA(p){
+ const tr=document.createElement('tr'),mk=(l,v,ph)=>{const s=document.createElement('select');opts(s,l,ph);s.value=v||'';return s};
+ cell(tr,p.nome);cell(tr,p.status);
+ const c=mk(CAR,p.cargo,'—'),s=mk(setDe(p.cargo),p.setor,'—'),l=mk(LID,p.lider,'Sem líder');
+ if(p.cargo&&p.cargo!=='Consultor')l.disabled=true;
+ const save=ch=>{document.activeElement.blur();gravar(p.id,p,{...p,...ch}).catch(falha)};
+ c.onchange=()=>save({cargo:c.value,setor:FIXO[c.value]||'',lider:c.value==='Consultor'?p.lider||'':''});
+ s.onchange=()=>save({setor:s.value});l.onchange=()=>save({lider:l.value});
+ [c,s,l].forEach(x=>tr.insertCell().append(x));return tr;
+}
+['#q','#fs','#fl','#mes'].forEach(s=>$(s).oninput=draw);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{aba=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['g','a','n','p'].forEach(t=>$('#s'+t).hidden=t!==aba);draw()});
+async function abrir(p){
+ atual=p;$('#f').reset();$('#fe').textContent='';$('#del').hidden=!p;$('#del').textContent='Excluir';$('#ht').hidden=$('#hl').hidden=true;
+ if(p)CAMPOS.forEach(k=>f[k].value=p[k]||'');
+ $('#d').showModal();
+ if(p){const {data}=await sb.from('historico').select('campo,de,para,em').eq('colaborador_id',p.id).order('em',{ascending:false}).limit(5);
+  if(data?.length){$('#hl').replaceChildren(...data.map(x=>{const li=document.createElement('li');li.textContent=`${new Date(x.em).toLocaleDateString('pt-BR')}: ${x.campo==='cadastro'?'cadastrado':`${x.campo} ${x.de||'—'} → ${x.para||'—'}`}`;return li}));$('#ht').hidden=$('#hl').hidden=false}}
+}
+f.cargo.onchange=()=>{if(FIXO[f.cargo.value])f.setor.value=FIXO[f.cargo.value];if(f.cargo.value&&f.cargo.value!=='Consultor')f.lider.value=''};
+const falha=()=>msg('Não foi possível salvar. Verifique sua conexão e tente de novo.');
+$('#novo').onclick=()=>abrir(null);$('#c').onclick=()=>$('#d').close();
+$('#f').onsubmit=async e=>{
+ e.preventDefault();
+ const p={};CAMPOS.forEach(k=>p[k]=f[k].value.trim());
+ if(!p.nome)return $('#fe').textContent='Informe o nome.';
+ if(!p.admissao)return $('#fe').textContent='Informe a data de admissão.';
+ if(SAI.includes(p.status)){p.cargo=p.setor=p.lider='';if(!p.desligamento)return $('#fe').textContent='Informe a data de desligamento.'}
+ else{if(p.status!=='Troca de Setor'&&(!p.cargo||!p.setor))return $('#fe').textContent='Informe cargo e setor.';if(p.status!=='Troca de Setor')p.desligamento='';if(p.cargo!=='Consultor')p.lider=''}
+ try{await gravar(atual?.id,atual,p);$('#d').close()}catch{$('#fe').textContent='Não foi possível salvar. Tente de novo.'}
+};
+$('#del').onclick=async()=>{const b=$('#del');if(b.textContent==='Excluir')return b.textContent='Confirmar exclusão';
+ try{await sb.from('historico').insert({colaborador_id:atual.id,nome:atual.nome,campo:'exclusão',de:'',para:'Excluído',por:me.id});
+  const {error}=await sb.from('colaboradores').delete().eq('id',atual.id);if(error)throw error;$('#d').close();await carregar()}catch{falha()}};
+$('#lg').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+ if(error)$('#le').textContent='E-mail ou senha incorretos.'};
+$('#sair').onclick=()=>sb.auth.signOut();
+async function iniciar(s){
+ if(!s){me=null;$('#app').hidden=true;$('#lg').hidden=false;$('#pw').value='';return}
+ if(me?.id===s.user.id)return;
+ me=s.user;$('#lg').hidden=true;$('#app').hidden=false;$('#eu').textContent=me.email;
+ const [a,b,c]=await Promise.all(['cargos','setores','lideres'].map(t=>sb.from(t).select('id,nome')));
+ [['cargo',a],['setor',b],['lider',c]].forEach(([k,r])=>(r.data||[]).forEach(x=>ids[k][x.nome]=x.id));
+ carregar();
+}
+if(SUPABASE_URL.includes('SEU-PROJETO')){$('#lg').hidden=false;$('#le').textContent='Falta configurar a URL e a chave do Supabase no início do script.'}
+else{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ sb.auth.onAuthStateChange((_e,s)=>iniciar(s));sb.auth.getSession().then(({data})=>iniciar(data.session))}
+</script>
+</body>
+</html>
