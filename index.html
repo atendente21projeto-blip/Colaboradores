@@ -38,7 +38,7 @@ dialog label,#lg label{display:block;margin-bottom:9px}dialog label>*,#lg label>
 <main>
 <form id="lg" hidden>
 <h1>Quadro de colaboradores</h1>
-<label>E-mail<input id="em" type="email" autocomplete="username" required></label>
+<label>Usuário<input id="em" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
 <label>Senha<input id="pw" type="password" autocomplete="current-password" required></label>
 <p class="err" id="le" role="alert"></p>
 <button class="pri">Entrar</button>
@@ -80,7 +80,7 @@ dialog label,#lg label{display:block;margin-bottom:9px}dialog label>*,#lg label>
 </form></dialog>
 <script>
 // 1) Cole aqui a URL e a chave pública (anon) do projeto: Supabase > Project Settings > API
-const SUPABASE_URL='https://kifrlrzldfelcytqhjzn.supabase.co',SUPABASE_KEY='SUA-CHAVE-ANON';
+const SUPABASE_URL='https://kifrlrzldfelcytqhjzn.supabase.co',SUPABASE_KEY='sb_publishable_Al0zKabcIhTCDZA_d3lWyQ_b-_DKr2D';
 
 const CAR=['Consultor','Líder','ASG','Monitoria','Analista','Gerente'],
 FIXO={'Líder':'Liderança','ASG':'Serviços','Monitoria':'Monitoria','Analista':'Análises','Gerente':'Gerência'},
@@ -169,7 +169,7 @@ $('#del').onclick=async()=>{const b=$('#del');if(b.textContent==='Excluir')retur
  try{await sb.from('historico').insert({colaborador_id:atual.id,nome:atual.nome,campo:'exclusão',de:'',para:'Excluído',por:me.id});
   const {error}=await sb.from('colaboradores').delete().eq('id',atual.id);if(error)throw error;$('#d').close();await carregar()}catch{falha()}};
 $('#lg').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';
- const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
+ const {error}=await sb.auth.signInWithPassword({email:($('#em').value.trim().toLowerCase().replace(/\s+/g,'')+'@colaboradores.app'),password:$('#pw').value});
  if(error)$('#le').textContent='E-mail ou senha incorretos.'};
 $('#sair').onclick=()=>sb.auth.signOut();
 async function iniciar(s){
