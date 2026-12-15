@@ -170,7 +170,7 @@ $('#del').onclick=async()=>{const b=$('#del');if(b.textContent==='Excluir')retur
   const {error}=await sb.from('colaboradores').delete().eq('id',atual.id);if(error)throw error;$('#d').close();await carregar()}catch{falha()}};
 $('#lg').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';
  const {error}=await sb.auth.signInWithPassword({email:($('#em').value.trim().toLowerCase().replace(/\s+/g,'')+'@colaboradores.app'),password:$('#pw').value});
- if(error)$('#le').textContent='E-mail ou senha incorretos.'};
+ if(error)$('#le').textContent='E-mail ou senha incorretos. ('+(error.message||'erro')+')'};
 $('#sair').onclick=()=>sb.auth.signOut();
 async function iniciar(s){
  if(!s){me=null;$('#app').hidden=true;$('#lg').hidden=false;$('#pw').value='';return}
