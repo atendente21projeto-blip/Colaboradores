@@ -10,15 +10,22 @@
 :root{color-scheme:light;--bg:#f3f5f6;--card:#fff;--ink:#17242d;--mute:#5d6d78;--line:#d8dfe3;--ac:#0d5c75;--on:#fff;--err:#a3342b}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10181d;--card:#18232a;--ink:#e6edf0;--mute:#94a6b0;--line:#2c3b44;--ac:#63bcd6;--on:#08232d;--err:#f08b80}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Source Sans 3',system-ui,sans-serif}
-main{max-width:1120px;margin:auto;padding:20px 16px}
+main{padding:0}
 header,.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 h1{font-size:24px;margin:0 auto 0 0}
 button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
 button{cursor:pointer}button:disabled,select:disabled{opacity:.5;cursor:default}.pri{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
 :focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-nav{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:600;color:var(--mute)}
-nav [aria-pressed=true]{border-bottom-color:var(--ac);color:var(--ink)}
+#app:not([hidden]){display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+#side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+#side h1{font-size:19px;margin:0 0 4px;line-height:1.2}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{background:none;border:0;border-left:3px solid transparent;border-radius:6px;text-align:left;font-weight:600;color:var(--mute);padding:10px 12px}
+nav button:hover{background:var(--bg)}
+nav [aria-pressed=true]{border-left-color:var(--ac);color:var(--ink);background:var(--bg)}
+.user{margin-top:auto;display:flex;flex-direction:column;gap:8px}.user span{font-size:13px;overflow-wrap:anywhere}
+#content{padding:20px 24px;min-width:0;max-width:1180px;width:100%}
+@media(max-width:760px){#app:not([hidden]){grid-template-columns:minmax(0,1fr)}#side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{flex-direction:row;flex-wrap:wrap}nav button{border-left:0;border-bottom:3px solid transparent;border-radius:0}nav [aria-pressed=true]{border-bottom-color:var(--ac)}.user{margin-top:0;flex-direction:row;align-items:center;justify-content:space-between}#content{padding:16px}}
 #tot{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:14px}
 #tot button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;text-align:left;min-width:120px;color:var(--mute)}
 #tot b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -30,7 +37,7 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 dialog label,#lg label{display:block;margin-bottom:9px}dialog label>*,#lg label>*{display:block;width:100%}
 .err,.miss{color:var(--err)}.hoje{font-weight:700;color:var(--ac)}.mute{color:var(--mute)}
 #hl{margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--mute)}
-#lg{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px}
+#lg{max-width:380px;width:calc(100% - 32px);margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px}
 #lg h1{margin:0 0 16px}#lg button{width:100%}
 </style>
 </head>
@@ -38,14 +45,19 @@ dialog label,#lg label{display:block;margin-bottom:9px}dialog label>*,#lg label>
 <main>
 <form id="lg" hidden>
 <h1>Quadro de colaboradores</h1>
-<label>E-mail<input id="em" type="email" autocomplete="username" required></label>
+<label>Usuário<input id="em" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
 <label>Senha<input id="pw" type="password" autocomplete="current-password" required></label>
 <p class="err" id="le" role="alert"></p>
 <button class="pri">Entrar</button>
 </form>
 <div id="app" hidden>
-<header><h1>Quadro de colaboradores</h1><span class="mute" id="eu"></span><button id="sair">Sair</button><button class="pri" id="novo">Adicionar colaborador</button></header>
-<nav><button data-t="g" aria-pressed="true">Quadro geral</button><button data-t="a" aria-pressed="false">Ativos</button><button data-t="n" aria-pressed="false">Aniversário de empresa</button><button data-t="p" aria-pressed="false">Pendências</button></nav>
+<aside id="side">
+<h1>Quadro de colaboradores</h1>
+<nav aria-label="Menu"><button data-t="g" aria-pressed="true">Quadro geral</button><button data-t="a" aria-pressed="false">Ativos</button><button data-t="n" aria-pressed="false">Aniversário de empresa</button><button data-t="p" aria-pressed="false">Pendências</button></nav>
+<div class="user"><span class="mute" id="eu"></span><button id="sair">Sair</button></div>
+</aside>
+<div id="content">
+<header><h1 id="tit">Quadro geral</h1><button class="pri" id="novo">Adicionar colaborador</button></header>
 <p id="msg" role="status">Carregando…</p>
 <section id="sg">
 <div id="tot"></div>
@@ -64,6 +76,7 @@ dialog label,#lg label{display:block;margin-bottom:9px}dialog label>*,#lg label>
 <p class="bar mute" id="pc"></p>
 <div class="wrap"><table><thead><tr><th>Nome</th><th>Status</th><th>Problemas</th><th></th></tr></thead><tbody id="tp"></tbody></table></div>
 </section>
+</div>
 </div>
 </main>
 <dialog id="d"><form method="dialog" id="f">
@@ -121,8 +134,8 @@ async function gravar(id,antigo,novo){
 }
 function draw(){
  if(document.activeElement?.closest('#ta')&&document.activeElement.tagName==='SELECT')return;
- const base=dados.filter(p=>norm(p.nome).includes(norm($('#q').value))&&(!$('#fs').value||p.setor===$('#fs').value)&&(!$('#fl').value||p.lider===$('#fl').value));
- $('#tot').replaceChildren(...['',...STA].map(s=>{const b=document.createElement('button'),n=document.createElement('b');n.textContent=base.filter(p=>!s||p.status===s).length;b.append(n,s||'Todos');b.setAttribute('aria-pressed',s===filtro);b.onclick=()=>{filtro=s;draw()};return b}));
+ const base=dados.filter(p=>vivo(p)&&norm(p.nome).includes(norm($('#q').value))&&(!$('#fs').value||p.setor===$('#fs').value)&&(!$('#fl').value||p.lider===$('#fl').value));
+ $('#tot').replaceChildren(...['',...STA.filter(s=>!SAI.includes(s))].map(s=>{const b=document.createElement('button'),n=document.createElement('b');n.textContent=base.filter(p=>!s||p.status===s).length;b.append(n,s||'Todos');b.setAttribute('aria-pressed',s===filtro);b.onclick=()=>{filtro=s;draw()};return b}));
  const l=ord(base.filter(p=>!filtro||p.status===filtro)),edit=(tr,p)=>{const b=document.createElement('button');b.textContent='Editar';b.onclick=()=>abrir(p);tr.insertCell().append(b)};
  $('#tb').replaceChildren(...l.map(p=>{const tr=document.createElement('tr');cell(tr,br(p.admissao),1);cell(tr,p.nome);cell(tr,p.cargo,vivo(p));cell(tr,p.setor,vivo(p));cell(tr,p.lider);cell(tr,p.status);cell(tr,br(p.desligamento),!vivo(p));edit(tr,p);return tr}));
  $('#ta').replaceChildren(...ord(dados.filter(vivo)).map(rowA));
@@ -145,7 +158,7 @@ function rowA(p){
  [c,s,l].forEach(x=>tr.insertCell().append(x));return tr;
 }
 ['#q','#fs','#fl','#mes'].forEach(s=>$(s).oninput=draw);
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{aba=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['g','a','n','p'].forEach(t=>$('#s'+t).hidden=t!==aba);draw()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{aba=b.dataset.t;$('#tit').textContent=b.textContent;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['g','a','n','p'].forEach(t=>$('#s'+t).hidden=t!==aba);draw()});
 async function abrir(p){
  atual=p;$('#f').reset();$('#fe').textContent='';$('#del').hidden=!p;$('#del').textContent='Excluir';$('#ht').hidden=$('#hl').hidden=true;
  if(p)CAMPOS.forEach(k=>f[k].value=p[k]||'');
@@ -169,13 +182,13 @@ $('#del').onclick=async()=>{const b=$('#del');if(b.textContent==='Excluir')retur
  try{await sb.from('historico').insert({colaborador_id:atual.id,nome:atual.nome,campo:'exclusão',de:'',para:'Excluído',por:me.id});
   const {error}=await sb.from('colaboradores').delete().eq('id',atual.id);if(error)throw error;$('#d').close();await carregar()}catch{falha()}};
 $('#lg').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';
- const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
- if(error)$('#le').textContent='E-mail ou senha incorretos.'};
+ const {error}=await sb.auth.signInWithPassword({email:($('#em').value.trim().toLowerCase().replace(/\s+/g,'')+'@colaboradores.app'),password:$('#pw').value});
+ if(error)$('#le').textContent='E-mail ou senha incorretos. ('+(error.message||'erro')+')'};
 $('#sair').onclick=()=>sb.auth.signOut();
 async function iniciar(s){
  if(!s){me=null;$('#app').hidden=true;$('#lg').hidden=false;$('#pw').value='';return}
  if(me?.id===s.user.id)return;
- me=s.user;$('#lg').hidden=true;$('#app').hidden=false;$('#eu').textContent=me.email;
+ me=s.user;$('#lg').hidden=true;$('#app').hidden=false;$('#eu').textContent=(me.email||'').split('@')[0];
  const [a,b,c]=await Promise.all(['cargos','setores','lideres'].map(t=>sb.from(t).select('id,nome')));
  [['cargo',a],['setor',b],['lider',c]].forEach(([k,r])=>(r.data||[]).forEach(x=>ids[k][x.nome]=x.id));
  carregar();
